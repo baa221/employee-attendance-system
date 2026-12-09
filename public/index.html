@@ -1,0 +1,107 @@
+        document.getElementById('profCode').textContent = currentUser.emp_code;
+        document.getElementById('profName').textContent = currentUser.full_name;
+        document.getElementById('profDept').textContent = currentUser.department;
+        document.getElementById('profPos').textContent = currentUser.position;
+        loadMyAttendance();
+      }
+    };
+
+    function logout() { location.reload(); }
+
+    async function loadEmployees() {
+      const res = await fetch('/api/employees');
+      const list = await res.json();
+      const sel = document.getElementById('adminAttEmp');
+      const tb = document.getElementById('employeeTable');
+      sel.innerHTML = ''; tb.innerHTML = '';
+      list.forEach(u => {
+        sel.innerHTML += '<option value="' + u.id + '">' + u.emp_code + ' - ' + u.full_name + '</option>';
+        const del = u.emp_code !== 'ADMIN01' ? '<button class="btn-danger" onclick="delEmp(' + u.id + ')">Delete</button>' : '-';
+        tb.innerHTML += '<tr><td>' + u.emp_code + '</td><td>' + u.full_name + '</td><td>' + u.department + '</td><td>' + u.position + '</td><td>' + u.email + '</td><td><b>' + u.role + '</b></td><td>' + del + '</td></tr>';
+      });
+    }
+
+    async function loadAdminAttendance() {
+      const d = document.getElementById('filterDate').value;
+      const res = await fetch(d ? '/api/attendance?date=' + d : '/api/attendance');
+      const list = await res.json();
+      const tb = document.getElementById('adminAttTable');
+      tb.innerHTML = '';
+      list.forEach(r => {
+        const cls = r.status.replace(' ', '');
+        tb.innerHTML += '<tr><td>' + r.attendance_date.split('T')[0] + '</td><td>' + r.emp_code + '</td><td>' + r.full_name + '</td><td>' + r.department + '</td><td>' + (r.check_in || '-') + '</td><td>' + (r.check_out || '-') + '</td><td><span class="badge ' + cls + '">' + r.status + '</span></td><td>' + (r.remarks || '-') + '</td></tr>';
+      });
+    }
+
+    document.getElementById('employeeForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const res = await fetch('/api/employees', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          emp_code: document.getElementById('empCode').value,
+          full_name: document.getElementById('empName').value,
+          department: document.getElementById('empDept').value,
+          position: document.getElementById('empPos').value,
+          email: document.getElementById('empEmail').value,
+          password: document.getElementById('empPass').value,
+          role: document.getElementById('empRole').value
+        })
+      });
+      if (res.ok) { e.target.reset(); loadEmployees(); alert('Created!'); }
+      else { const err = await res.json(); alert(err.error); }
+    };
+
+    document.getElementById('adminAttForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const res = await fetch('/api/attendance', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          employee_id: document.getElementById('adminAttEmp').value,
+          attendance_date: document.getElementById('adminAttDate').value,
+          status: document.getElementById('adminAttStatus').value,
+          check_in: document.getElementById('adminCheckIn').value,
+          check_out: document.getElementById('adminCheckOut').value,
+          remarks: document.getElementById('adminRemarks').value
+        })
+      });
+      if (res.ok) { loadAdminAttendance(); alert('Saved!'); }
+    };
+
+    async function delEmp(id) {
+      if (!confirm('Delete?')) return;
+      await fetch('/api/employees/' + id, { method: 'DELETE' });
+      loadEmployees(); loadAdminAttendance();
+    }
+
+    async function loadMyAttendance() {
+      const res = await fetch('/api/attendance?employee_id=' + currentUser.id);
+      const list = await res.json();
+      const tb = document.getElementById('empAttTable');
+      tb.innerHTML = '';
+      list.forEach(r => {
+        const cls = r.status.replace(' ', '');
+        tb.innerHTML += '<tr><td>' + r.attendance_date.split('T')[0] + '</td><td>' + (r.check_in || '-') + '</td><td>' + (r.check_out || '-') + '</td><td><span class="badge ' + cls + '">' + r.status + '</span></td><td>' + (r.remarks || '-') + '</td></tr>';
+      });
+    }
+
+    document.getElementById('empAttForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const res = await fetch('/api/attendance', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          employee_id: currentUser.id,
+          attendance_date: document.getElementById('empAttDate').value,
+          status: document.getElementById('empAttStatus').value,
+          check_in: document.getElementById('empCheckIn').value,
+          check_out: document.getElementById('empCheckOut').value,
+          remarks: document.getElementById('empRemarks').value
+        })
+      });
+      if (res.ok) { loadMyAttendance(); alert('Submitted!'); }
+    };
+  </script>
+</body>
+</html>
