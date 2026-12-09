@@ -19,7 +19,7 @@ table{width:100%;border-collapse:collapse;margin-top:1rem;font-size:.9rem}th,td{
 </style>
 </head>
 <body>
-<header><h3>Employee Attendance System</h3><div id="userHeader" class="hidden"><span id="welcomeText" style="margin-right:1rem"></span><button id="navBtn" class="btn-nav" onclick="toggleSubPage()">Requests</button><button class="btn-logout" onclick="location.reload()">Logout</button></div></header>
+<header><h3>Employee Attendance System</h3><div id="userHeader" class="hidden"><span id="welcomeText" style="margin-right:1rem"></span><button id="repBtn" class="btn-nav hidden" style="background:#0d9488" onclick="openReportPage()">Monthly Reports</button><button id="navBtn" class="btn-nav" onclick="toggleSubPage()">Requests</button><button class="btn-logout" onclick="location.reload()">Logout</button></div></header>
 <div id="notifBanner" class="notif-bar hidden"><span id="notifText"></span><button onclick="openRequestsPage()" style="width:auto;background:#ca8a04;padding:.4rem 1rem">View Now</button></div>
 <div id="loginSection" class="login-wrapper"><div class="login-card"><h3>System Login</h3><form id="loginForm"><div class="form-group"><label>ID</label><input id="loginCode" placeholder="ADMIN01 or EMP001" required></div><div class="form-group"><label>Password</label><input type="password" id="loginPassword" required></div><button>Sign In</button></form><p style="font-size:.8rem;background:#eff6ff;padding:.5rem">Admin: <b>ADMIN01</b> / <b>admin123</b><br>Emp: <b>EMP001</b> / <b>emp123</b></p></div></div>
 
@@ -34,6 +34,25 @@ table{width:100%;border-collapse:collapse;margin-top:1rem;font-size:.9rem}th,td{
 <div class="card full-width"><div style="display:flex;justify-content:space-between;align-items:center"><h3>Employee Requests & Inquiries</h3><button onclick="backToMain()" style="width:auto;background:#64748b">Back to Dashboard</button></div>
 <table><thead><tr><th>Date</th><th>ID</th><th>Name</th><th>Subject</th><th>Message</th><th>Status</th><th>Admin Reply</th><th>Action</th></tr></thead><tbody id="adminReqTable"></tbody></table></div>
 </div>
+
+<div id="adminReportPage" class="container hidden">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3>Select Employee</h3>
+      <button onclick="backToMain()" style="width:auto;background:#64748b;padding:.4rem .8rem">Back</button>
+    </div>
+    <p style="font-size:.85rem;color:#64748b">Click on any employee below to view their automatic monthly attendance report:</p>
+    <div id="repEmpList" style="display:flex;flex-direction:column;gap:.5rem;margin-top:1rem"></div>
+  </div>
+  <div class="card">
+    <h3 id="repTitle">Monthly Breakdown</h3>
+    <table>
+      <thead><tr><th>Month</th><th>Present</th><th>Late</th><th>Absent</th><th>Leave</th><th>Rate %</th></tr></thead>
+      <tbody id="repTableBody"><tr><td colspan="6" style="text-align:center;color:#64748b">Click an employee on the left</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
 <div id="employeeDashboard" class="container hidden">
 <div class="card"><h3>My Profile</h3><p>ID: <b id="profCode"></b><br>Name: <b id="profName"></b><br>Dept: <b id="profDept"></b></p><button onclick="openRequestsPage()" style="margin-top:.5rem;background:#0284c7">Ask Admin / Request Leave</button></div>
 <div class="card"><h3>Live Time Clock</h3><p>Time: <b id="liveClock"></b></p><input id="empRemarks" placeholder="Remarks"><div style="display:flex;gap:.5rem;margin-top:.5rem"><button type="button" onclick="clock('in')" style="background:#16a34a">Check-In</button><button type="button" onclick="clock('out')" style="background:#ea580c">Check-Out</button></div></div>
@@ -49,8 +68,37 @@ table{width:100%;border-collapse:collapse;margin-top:1rem;font-size:.9rem}th,td{
 <script>
 let u=null,td=new Date().toISOString().split('T')[0],onReqPage=false;
 setInterval(()=>{let e=document.getElementById('liveClock');if(e)e.textContent=new Date().toLocaleTimeString()},1000);
-function openRequestsPage(){onReqPage=true;notifBanner.classList.add('hidden');if(u.role==='admin'){adminDashboard.classList.add('hidden');adminRequestsPage.classList.remove('hidden');loadAdminReqs()}else{employeeDashboard.classList.add('hidden');employeeRequestsPage.classList.remove('hidden');loadMyReqs()}navBtn.textContent='Dashboard'}
-function backToMain(){onReqPage=false;if(u.role==='admin'){adminRequestsPage.classList.add('hidden');adminDashboard.classList.remove('hidden');loadAdminAtt()}else{employeeRequestsPage.classList.add('hidden');employeeDashboard.classList.remove('hidden');loadMyAtt()}navBtn.textContent='Requests'}
+function openRequestsPage(){onReqPage=true;notifBanner.classList.add('hidden');if(u.role==='admin'){repBtn.classList.remove('hidden');adminDashboard.classList.add('hidden');adminReportPage.classList.add('hidden');adminRequestsPage.classList.remove('hidden');loadAdminReqs()}else{employeeDashboard.classList.add('hidden');employeeRequestsPage.classList.remove('hidden');loadMyReqs()}navBtn.textContent='Dashboard'}
+function backToMain(){onReqPage=false;if(u.role==='admin'){adminRequestsPage.classList.add('hidden');adminReportPage.classList.add('hidden');adminDashboard.classList.remove('hidden');loadAdminAtt()}else{employeeRequestsPage.classList.add('hidden');employeeDashboard.classList.remove('hidden');loadMyAtt()}navBtn.textContent='Requests'}
+
+async function openReportPage() {
+  onReqPage = true;
+  notifBanner.classList.add("hidden");
+  adminDashboard.classList.add("hidden");
+  adminRequestsPage.classList.add("hidden");
+  adminReportPage.classList.remove("hidden");
+  navBtn.textContent = "Dashboard";
+  const l = await (await fetch("/api/employees")).json();
+  repEmpList.innerHTML = "";
+  l.filter(x => x.role === "employee").forEach(emp => {
+    repEmpList.innerHTML += "<button type=\"button\" onclick=\"loadEmpMonthly(" + emp.id + ", '" + emp.full_name + " (" + emp.emp_code + ")')\" style=\"text-align:left;background:#f8fafc;color:#1e293b;border:1px solid #cbd5e1;padding:.7rem\"><b>" + emp.emp_code + "</b> - " + emp.full_name + " (" + emp.department + ")</button>";
+  });
+}
+
+async function loadEmpMonthly(id, label) {
+  repTitle.textContent = "Monthly Report: " + label;
+  const rows = await (await fetch("/api/employees/" + id + "/monthly")).json();
+  repTableBody.innerHTML = "";
+  if (rows.length === 0) {
+    repTableBody.innerHTML = "<tr><td colspan=\"6\" style=\"text-align:center\">No attendance records found for this employee.</td></tr>";
+    return;
+  }
+  rows.forEach(r => {
+    const rate = r.total_days > 0 ? Math.round(((Number(r.present_days) + Number(r.late_days)) / Number(r.total_days)) * 100) : 0;
+    repTableBody.innerHTML += "<tr><td><b>" + r.month + "</b></td><td style=\"color:#166534;font-weight:bold\">" + r.present_days + "</td><td style=\"color:#854d0e;font-weight:bold\">" + r.late_days + "</td><td style=\"color:#991b1b;font-weight:bold\">" + r.absent_days + "</td><td>" + r.leave_days + "</td><td><b>" + rate + "%</b></td></tr>";
+  });
+}
+
 function toggleSubPage(){onReqPage?backToMain():openRequestsPage()}
 
 loginForm.onsubmit=async e=>{e.preventDefault();let r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({emp_code:loginCode.value.trim(),password:loginPassword.value})});if(!r.ok)return alert('Invalid Login');u=await r.json();loginSection.classList.add('hidden');userHeader.classList.remove('hidden');welcomeText.textContent=u.full_name+' ('+u.role+')';if(u.role==='admin'){navBtn.textContent='Requests';adminDashboard.classList.remove('hidden');adminAttDate.value=td;loadEmps();loadAdminAtt();checkNotifs()}else{navBtn.textContent='Ask Admin';employeeDashboard.classList.remove('hidden');profCode.textContent=u.emp_code;profName.textContent=u.full_name;profDept.textContent=u.department;loadMyAtt();checkNotifs()}};

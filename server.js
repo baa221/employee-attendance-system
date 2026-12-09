@@ -184,6 +184,26 @@ app.put("/api/requests/:id", async (req, res) => {
   } catch (err) { res.status(400).json({ error: err.message }); }
 });
 
+
+// Get Monthly Breakdown for a Specific Employee
+app.get("/api/employees/:id/monthly", async (req, res) => {
+  try {
+    const result = await pool.query(`
+      SELECT TO_CHAR(attendance_date, 'YYYY-MM') AS month,
+        COUNT(CASE WHEN status = 'Present' THEN 1 END) AS present_days,
+        COUNT(CASE WHEN status = 'Late' THEN 1 END) AS late_days,
+        COUNT(CASE WHEN status = 'Absent' THEN 1 END) AS absent_days,
+        COUNT(CASE WHEN status = 'On Leave' THEN 1 END) AS leave_days,
+        COUNT(id) AS total_days
+      FROM attendance
+      WHERE employee_id = $1
+      GROUP BY TO_CHAR(attendance_date, 'YYYY-MM')
+      ORDER BY month DESC
+    `, [req.params.id]);
+    res.json(result.rows);
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, async () => {
   await seedUsers();
