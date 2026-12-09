@@ -1,421 +1,50 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Employee Attendance System</title>
-  <style>
-    * { box-sizing: border-box; font-family: Arial, sans-serif; }
-    body { margin: 0; background: #f1f5f9; color: #1e293b; }
-    header { background: #1e3a8a; color: white; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
-    header h1 { margin: 0; font-size: 1.3rem; }
-    .hidden { display: none !important; }
-    .login-wrapper { display: flex; justify-content: center; align-items: center; min-height: 85vh; padding: 1rem; }
-    .login-card { background: white; padding: 2rem; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
-    .login-card h2 { text-align: center; color: #1e3a8a; margin-top: 0; }
-    .demo-box { background: #eff6ff; border: 1px solid #bfdbfe; padding: 0.75rem; border-radius: 6px; font-size: 0.85rem; margin-top: 1rem; color: #1e40af; }
-    .container { max-width: 1100px; margin: 2rem auto; padding: 0 1rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
-    .card { background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
-    .full-width { grid-column: 1 / -1; }
-    h2 { margin-top: 0; font-size: 1.15rem; color: #1e3a8a; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem; }
-    .form-group { margin-bottom: 0.85rem; }
-    label { display: block; font-size: 0.85rem; font-weight: bold; margin-bottom: 0.3rem; }
-    input, select { width: 100%; padding: 0.55rem; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 0.95rem; }
-    button { background: #2563eb; color: white; border: none; padding: 0.65rem 1.2rem; border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%; }
-    button:hover { background: #1d4ed8; }
-    .btn-logout { background: #ef4444; width: auto; padding: 0.45rem 1rem; }
-    .btn-danger { background: #dc2626; padding: 0.35rem 0.7rem; width: auto; font-size: 0.8rem; }
-    table { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 0.9rem; }
-    th, td { padding: 0.7rem; text-align: left; border-bottom: 1px solid #e2e8f0; }
-    th { background: #f8fafc; color: #475569; }
-    .badge { padding: 0.25rem 0.6rem; border-radius: 12px; font-size: 0.8rem; font-weight: bold; }
-    .Present { background: #dcfce7; color: #166534; }
-    .Absent { background: #fee2e2; color: #991b1b; }
-    .Late { background: #fef9c3; color: #854d0e; }
-    .OnLeave { background: #e0e7ff; color: #3730a3; }
-    @media (max-width: 768px) { .container { grid-template-columns: 1fr; } }
-  </style>
+<meta charset="UTF-8"><title>Attendance System</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#f1f5f9;color:#1e293b}
+header{background:#1e3a8a;color:#fff;padding:1rem 2rem;display:flex;justify-content:space-between;align-items:center}
+.hidden{display:none!important}.login-wrapper{display:flex;justify-content:center;align-items:center;min-height:85vh}
+.login-card,.card{background:#fff;padding:1.5rem;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.login-card{width:100%;max-width:380px}.container{max-width:1100px;margin:2rem auto;padding:0 1rem;display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+.full-width{grid-column:1/-1}.form-group{margin-bottom:.8rem}label{display:block;font-size:.85rem;font-weight:700;margin-bottom:.3rem}
+input,select{width:100%;padding:.5rem;border:1px solid #cbd5e1;border-radius:5px}
+button{background:#2563eb;color:#fff;border:none;padding:.6rem 1rem;border-radius:5px;cursor:pointer;font-weight:700;width:100%}
+.btn-logout{background:#ef4444;width:auto}.btn-danger{background:#dc2626;width:auto;padding:.3rem .6rem;font-size:.8rem}
+table{width:100%;border-collapse:collapse;margin-top:1rem;font-size:.9rem}th,td{padding:.6rem;text-align:left;border-bottom:1px solid #e2e8f0}
+.badge{padding:.2rem .5rem;border-radius:10px;font-size:.8rem;font-weight:700}.Present{background:#dcfce7;color:#166534}.Absent{background:#fee2e2;color:#991b1b}.Late{background:#fef9c3;color:#854d0e}
+</style>
 </head>
 <body>
-  <header>
-    <h1>Employee Attendance System</h1>
-    <div id="userHeader" class="hidden" style="display:flex; align-items:center; gap:1rem;">
-      <span id="welcomeText"></span>
-      <button class="btn-logout" onclick="logout()">Logout</button>
-    </div>
-  </header>
-
-  <div id="loginSection" class="login-wrapper">
-    <div class="login-card">
-      <h2>System Login</h2>
-      <form id="loginForm">
-        <div class="form-group"><label>Employee / Admin ID</label><input type="text" id="loginCode" placeholder="ADMIN01 or EMP001" required /></div>
-        <div class="form-group"><label>Password</label><input type="password" id="loginPassword" placeholder="Enter password" required /></div>
-        <button type="submit">Sign In</button>
-      </form>
-      <div class="demo-box">
-        <strong>Login Accounts:</strong><br/>
-        Admin: <b>ADMIN01</b> | Pass: <b>admin123</b><br/>
-        Employee: <b>EMP001</b> | Pass: <b>emp123</b>
-      </div>
-    </div>
-  </div>
-
-  <div id="adminDashboard" class="container hidden">
-    <div class="card">
-      <h2>Admin: Mark Attendance</h2>
-      <form id="adminAttForm">
-        <div class="form-group"><label>Select Employee</label><select id="adminAttEmp" required></select></div>
-        <div class="form-group"><label>Date</label><input type="date" id="adminAttDate" required /></div>
-        <div class="form-group"><label>Status</label><select id="adminAttStatus" required><option value="Present">Present</option><option value="Late">Late</option><option value="Absent">Absent</option><option value="On Leave">On Leave</option></select></div>
-        <div class="form-group" style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem;">
-          <div><label>Check-In</label><input type="time" id="adminCheckIn" value="08:30" /></div>
-          <div><label>Check-Out</label><input type="time" id="adminCheckOut" value="17:00" /></div>
-        </div>
-        <div class="form-group"><label>Remarks</label><input type="text" id="adminRemarks" /></div>
-        <button type="submit">Save Attendance</button>
-      </form>
-    </div>
-
-    <div class="card">
-      <h2>Admin: Register Employee</h2>
-      <form id="employeeForm">
-        <div class="form-group"><label>Employee ID</label><input type="text" id="empCode" placeholder="EMP002" required /></div>
-        <div class="form-group"><label>Full Name</label><input type="text" id="empName" required /></div>
-        <div class="form-group" style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem;">
-          <div><label>Department</label><input type="text" id="empDept" required /></div>
-          <div><label>Position</label><input type="text" id="empPos" required /></div>
-        </div>
-        <div class="form-group"><label>Email</label><input type="email" id="empEmail" required /></div>
-        <div class="form-group" style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem;">
-          <div><label>Password</label><input type="password" id="empPass" required /></div>
-          <div><label>Role</label><select id="empRole"><option value="employee">Employee</option><option value="admin">Admin</option></select></div>
-        </div>
-        <button type="submit">Create Account</button>
-      </form>
-    </div>
-
-    <div class="card full-width">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h2 style="border:none; margin:0;">All Attendance Logs</h2>
-        <div style="display:flex; gap:0.5rem;">
-          <input type="date" id="filterDate" style="width:auto;" />
-          <button onclick="loadAdminAttendance()" style="width:auto;">Filter</button>
-          <button onclick="document.getElementById('filterDate').value=''; loadAdminAttendance(); loadAdminRequests();" style="width:auto; background:#64748b;">All</button>
-        </div>
-      </div>
-      <table>
-        <thead><tr><th>Date</th><th>ID</th><th>Name</th><th>Dept</th><th>In</th><th>Out</th><th>Status</th><th>Remarks</th></tr></thead>
-        <tbody id="adminAttTable"></tbody>
-      </table>
-    </div>
-
-
-    <div class="card full-width">
-      <h2>Employee Requests & Inquiries</h2>
-      <table>
-        <thead><tr><th>Date</th><th>Emp ID</th><th>Name</th><th>Subject</th><th>Message</th><th>Status</th><th>Admin Reply</th><th>Action</th></tr></thead>
-        <tbody id="adminReqTable"></tbody>
-      </table>
-  
-  </div>
-    <div class="card full-width">
-      <h2>Manage Employees</h2>
-      <table>
-        <thead><tr><th>ID</th><th>Name</th><th>Dept</th><th>Position</th><th>Email</th><th>Role</th><th>Action</th></tr></thead>
-        <tbody id="employeeTable"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <div id="employeeDashboard" class="container hidden">
-    <div class="card">
-      <h2>My Profile</h2>
-      <p><strong>ID:</strong> <span id="profCode"></span></p>
-      <p><strong>Name:</strong> <span id="profName"></span></p>
-      <p><strong>Department:</strong> <span id="profDept"></span></p>
-      <p><strong>Position:</strong> <span id="profPos"></span></p>
-    </div>
-
-    <div class="card">
-      <h2>Daily Time Clock (Live)</h2>
-      <p style="font-size:1.2rem; font-weight:bold; color:#1e3a8a; margin:0.5rem 0;">Current Time: <span id="liveClock"></span></p>
-      <div class="form-group"><label>Remarks (Optional)</label><input type="text" id="empRemarks" placeholder="e.g. Working from office" /></div>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; margin-top:1rem;">
-        <button type="button" onclick="clockAction('in')" style="background:#16a34a;">Check-In Now</button>
-        <button type="button" onclick="clockAction('out')" style="background:#ea580c;">Check-Out Now</button>
-      </div>
-    </div>
-
-    <div class="card full-width">
-      <h2>My Attendance History</h2>
-      <table>
-        <thead><tr><th>Date</th><th>In</th><th>Out</th><th>Status</th><th>Remarks</th></tr></thead>
-        <tbody id="empAttTable"></tbody>
-      </table>
-    </div>
-    <div class="card full-width">
-      <h2>Ask Admin / Request Leave</h2>
-      <form id="empReqForm" onsubmit="sendEmpRequest(event)" style="display:grid; grid-template-columns:1fr 2fr auto; gap:0.75rem; align-items:end;">
-        <div><label>Subject</label><select id="reqSubject"><option value="Leave Request">Leave Request</option><option value="Late Explanation">Late Explanation</option><option value="Attendance Correction">Attendance Correction</option><option value="Other Inquiry">Other Inquiry</option></select></div>
-        <div><label>Message</label><input type="text" id="reqMsg" placeholder="Write your message to Admin..." required /></div>
-        <button type="submit" style="width:auto; padding:0.6rem 1.5rem;">Send</button>
-      </form>
-      <table style="margin-top:1.2rem;">
-        <thead><tr><th>Date</th><th>Subject</th><th>My Message</th><th>Status</th><th>Admin Reply</th></tr></thead>
-        <tbody id="empReqTable"></tbody>
-      </table>
-    </div>
-  </div>
-
-      <script>
-    let currentUser = null;
-    const today = new Date().toISOString().split('T')[0];
-
-    document.getElementById('loginForm').onsubmit = async (e) => {
-      e.preventDefault();
-      const res = await fetch('/api/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          emp_code: document.getElementById('loginCode').value.trim(),
-          password: document.getElementById('loginPassword').value
-        })
-      });
-      if (!res.ok) return alert('Invalid ID or Password');
-      currentUser = await res.json();
-      document.getElementById('loginSection').classList.add('hidden');
-      document.getElementById('userHeader').classList.remove('hidden');
-      document.getElementById('welcomeText').textContent = currentUser.full_name + ' (' + currentUser.role + ')';
-
-      if (currentUser.role === 'admin') {
-        document.getElementById('adminDashboard').classList.remove('hidden');
-        document.getElementById('adminAttDate').value = today;
-        loadEmployees();
-        loadAdminAttendance();
-      } else {
-        document.getElementById('employeeDashboard').classList.remove('hidden');
-        
-        document.getElementById('profCode').textContent = currentUser.emp_code;
-        document.getElementById('profName').textContent = currentUser.full_name;
-        document.getElementById('profDept').textContent = currentUser.department;
-        document.getElementById('profPos').textContent = currentUser.position;
-        loadMyAttendance(); loadMyRequests();
-      }
-    };
-
-    
-    setInterval(() => {
-      const el = document.getElementById("liveClock");
-      if (el) el.textContent = new Date().toLocaleTimeString();
-    }, 1000);
-
-    async function clockAction(type) {
-      const now = new Date();
-      const timeStr = now.toTimeString().slice(0, 5);
-      const resLogs = await fetch("/api/attendance?employee_id=" + currentUser.id);
-      const logs = await resLogs.json();
-      const todayRec = logs.find(r => r.attendance_date.startsWith(today));
-
-      let check_in = todayRec ? todayRec.check_in : null;
-      let check_out = todayRec ? todayRec.check_out : null;
-      let status = todayRec ? todayRec.status : (timeStr > "08:30" ? "Late" : "Present");
-
-      if (type === "in") {
-        if (check_in) return alert("You already checked in today at " + check_in);
-        check_in = timeStr;
-        status = timeStr > "08:30" ? "Late" : "Present";
-      } else {
-        if (!check_in) return alert("Please Check-In first!");
-        check_out = timeStr;
-      }
-
-      const res = await fetch("/api/attendance", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          employee_id: currentUser.id,
-          attendance_date: today,
-          status,
-          check_in,
-          check_out,
-          remarks: document.getElementById("empRemarks").value || (todayRec ? todayRec.remarks : "")
-        })
-      });
-      if (res.ok) { loadMyAttendance(); alert(type === "in" ? "Checked In at " + timeStr + " (" + status + ")" : "Checked Out at " + timeStr); }
-    }
-
-    
-    window.sendEmpRequest = async function(e) {
-      e.preventDefault();
-      const subject = document.getElementById("reqSubject").value;
-      const message = document.getElementById("reqMsg").value;
-      const res = await fetch("/api/requests", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ employee_id: currentUser.id, subject, message })
-      });
-      if (res.ok) {
-        document.getElementById("reqMsg").value = "";
-        loadMyRequests();
-        alert("Request sent to Admin successfully!");
-      } else {
-        const err = await res.json();
-        alert("Error: " + err.error);
-      }
-    };
-
-    function logout() { location.reload(); }
-
-    async function loadEmployees() {
-      const res = await fetch('/api/employees');
-      const list = await res.json();
-      const sel = document.getElementById('adminAttEmp');
-      const tb = document.getElementById('employeeTable');
-      sel.innerHTML = ''; tb.innerHTML = '';
-      list.forEach(u => {
-        sel.innerHTML += '<option value="' + u.id + '">' + u.emp_code + ' - ' + u.full_name + '</option>';
-        const del = u.emp_code !== 'ADMIN01' ? '<button class="btn-danger" onclick="delEmp(' + u.id + ')">Delete</button>' : '-';
-        tb.innerHTML += '<tr><td>' + u.emp_code + '</td><td>' + u.full_name + '</td><td>' + u.department + '</td><td>' + u.position + '</td><td>' + u.email + '</td><td>' + u.role + '</td><td>' + del + '</td></tr>';
-      });
-    }
-
-    async function loadAdminAttendance() {
-      const d = document.getElementById('filterDate').value;
-      const res = await fetch(d ? '/api/attendance?date=' + d : '/api/attendance');
-      const list = await res.json();
-      const tb = document.getElementById('adminAttTable');
-      tb.innerHTML = '';
-      list.forEach(r => {
-        const cls = r.status.replace(' ', '');
-        tb.innerHTML += '<tr><td>' + r.attendance_date.split('T')[0] + '</td><td>' + r.emp_code + '</td><td>' + r.full_name + '</td><td>' + r.department + '</td><td>' + (r.check_in || '-') + '</td><td>' + (r.check_out || '-') + '</td><td><span class="badge ' + cls + '">' + r.status + '</span></td><td>' + (r.remarks || '-') + '</td></tr>';
-      });
-    }
-
-    document.getElementById('employeeForm').onsubmit = async (e) => {
-      e.preventDefault();
-      const res = await fetch('/api/employees', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          emp_code: document.getElementById('empCode').value,
-          full_name: document.getElementById('empName').value,
-          department: document.getElementById('empDept').value,
-          position: document.getElementById('empPos').value,
-          email: document.getElementById('empEmail').value,
-          password: document.getElementById('empPass').value,
-          role: document.getElementById('empRole').value
-        })
-      });
-      if (res.ok) { e.target.reset(); loadEmployees(); alert('Created!'); }
-      else { const err = await res.json(); alert(err.error); }
-    };
-
-    document.getElementById('adminAttForm').onsubmit = async (e) => {
-      e.preventDefault();
-      const res = await fetch('/api/attendance', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          employee_id: document.getElementById('adminAttEmp').value,
-          attendance_date: document.getElementById('adminAttDate').value,
-          status: document.getElementById('adminAttStatus').value,
-          check_in: document.getElementById('adminCheckIn').value,
-          check_out: document.getElementById('adminCheckOut').value,
-          remarks: document.getElementById('adminRemarks').value
-        })
-      });
-      if (res.ok) { loadAdminAttendance(); alert('Saved!'); }
-    };
-
-    async function delEmp(id) {
-      if (!confirm('Delete?')) return;
-      await fetch('/api/employees/' + id, { method: 'DELETE' });
-      loadEmployees(); loadAdminAttendance();
-    }
-
-    async function loadMyAttendance() {
-      const res = await fetch('/api/attendance?employee_id=' + currentUser.id);
-      const list = await res.json();
-      const tb = document.getElementById('empAttTable');
-      tb.innerHTML = '';
-      list.forEach(r => {
-        const cls = r.status.replace(' ', '');
-        tb.innerHTML += '<tr><td>' + r.attendance_date.split('T')[0] + '</td><td>' + (r.check_in || '-') + '</td><td>' + (r.check_out || '-') + '</td><td><span class="badge ' + cls + '">' + r.status + '</span></td><td>' + (r.remarks || '-') + '</td></tr>';
-      });
-    }
-
-    document.getElementById('empAttForm').onsubmit = async (e) => {
-      e.preventDefault();
-      const res = await fetch('/api/attendance', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          employee_id: currentUser.id,
-          attendance_date: document.getElementById('empAttDate').value,
-          status: document.getElementById('empAttStatus').value,
-          check_in: document.getElementById('empCheckIn').value,
-          check_out: document.getElementById('empCheckOut').value,
-          remarks: document.getElementById('empRemarks').value
-        })
-      });
-      if (res.ok) { loadMyAttendance(); alert('Submitted!'); }
-    };
-
-    async function loadAdminRequests() {
-      const res = await fetch("/api/requests");
-      const list = await res.json();
-      const tb = document.getElementById("adminReqTable");
-      if (!tb) return;
-      tb.innerHTML = "";
-      list.forEach(r => {
-        const badge = r.status === "Approved" ? "Present" : (r.status === "Rejected" ? "Absent" : "Late");
-        tb.innerHTML += "<tr><td>" + r.created_at.split("T")[0] + "</td><td>" + r.emp_code + "</td><td>" + r.full_name + "</td><td><b>" + r.subject + "</b></td><td>" + r.message + "</td><td><span class=\"badge " + badge + "\">" + r.status + "</span></td><td>" + (r.admin_reply || "-") + "</td><td><button onclick=\"replyReq(" + r.id + ")\" style=\"width:auto; padding:0.35rem 0.7rem; font-size:0.8rem;\">Reply</button></td></tr>";
-      });
-    }
-
-    async function replyReq(id) {
-      const reply = prompt("Enter your reply to the employee:");
-      if (reply === null) return;
-      const approve = confirm("Click OK to APPROVE this request, or Cancel to REJECT it.");
-      const status = approve ? "Approved" : "Rejected";
-      await fetch("/api/requests/" + id, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ admin_reply: reply, status })
-      });
-      loadAdminRequests();
-      alert("Reply sent!");
-    }
-
-    async function loadMyRequests() {
-      const res = await fetch("/api/requests?employee_id=" + currentUser.id);
-      const list = await res.json();
-      const tb = document.getElementById("empReqTable");
-      if (!tb) return;
-      tb.innerHTML = "";
-      list.forEach(r => {
-        const badge = r.status === "Approved" ? "Present" : (r.status === "Rejected" ? "Absent" : "Late");
-        tb.innerHTML += "<tr><td>" + r.created_at.split("T")[0] + "</td><td><b>" + r.subject + "</b></td><td>" + r.message + "</td><td><span class=\"badge " + badge + "\">" + r.status + "</span></td><td>" + (r.admin_reply || "Waiting for reply...") + "</td></tr>";
-      });
-    }
-
-    document.addEventListener("submit", async (e) => {
-      if (e.target && e.target.id === "empReqForm") {
-        e.preventDefault();
-        const res = await fetch("/api/requests", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            employee_id: currentUser.id,
-            subject: document.getElementById("reqSubject").value,
-            message: document.getElementById("reqMsg").value
-          })
-        });
-        if (res.ok) { e.target.reset(); loadMyRequests(); alert("Request sent to Admin!"); }
-      }
-    });
-
-  </script>
-</body>
-</html>
+<header><h3>Employee Attendance System</h3><div id="userHeader" class="hidden"><span id="welcomeText"></span> <button class="btn-logout" onclick="location.reload()">Logout</button></div></header>
+<div id="loginSection" class="login-wrapper"><div class="login-card"><h3>System Login</h3><form id="loginForm"><div class="form-group"><label>ID</label><input id="loginCode" placeholder="ADMIN01 or EMP001" required></div><div class="form-group"><label>Password</label><input type="password" id="loginPassword" required></div><button>Sign In</button></form><p style="font-size:.8rem;background:#eff6ff;padding:.5rem">Admin: <b>ADMIN01</b> / <b>admin123</b><br>Emp: <b>EMP001</b> / <b>emp123</b></p></div></div>
+<div id="adminDashboard" class="container hidden">
+<div class="card"><h3>Mark Attendance</h3><form id="adminAttForm"><div class="form-group"><label>Employee</label><select id="adminAttEmp"></select></div><div class="form-group"><label>Date</label><input type="date" id="adminAttDate" required></div><div class="form-group"><label>Status</label><select id="adminAttStatus"><option>Present</option><option>Late</option><option>Absent</option><option>On Leave</option></select></div><div class="form-group"><label>In / Out</label><div style="display:flex;gap:.5rem"><input type="time" id="adminCheckIn" value="08:30"><input type="time" id="adminCheckOut" value="17:00"></div></div><div class="form-group"><label>Remarks</label><input id="adminRemarks"></div><button>Save</button></form></div>
+<div class="card"><h3>Register Employee</h3><form id="employeeForm"><div class="form-group"><label>ID</label><input id="empCode" required></div><div class="form-group"><label>Name</label><input id="empName" required></div><div class="form-group"><label>Dept & Pos</label><div style="display:flex;gap:.5rem"><input id="empDept" placeholder="Dept" required><input id="empPos" placeholder="Pos" required></div></div><div class="form-group"><label>Email</label><input type="email" id="empEmail" required></div><div class="form-group"><label>Pass & Role</label><div style="display:flex;gap:.5rem"><input type="password" id="empPass" required><select id="empRole"><option value="employee">Employee</option><option value="admin">Admin</option></select></div></div><button>Create</button></form></div>
+<div class="card full-width"><h3>All Attendance Logs</h3><table><thead><tr><th>Date</th><th>ID</th><th>Name</th><th>Dept</th><th>In</th><th>Out</th><th>Status</th><th>Remarks</th></tr></thead><tbody id="adminAttTable"></tbody></table></div>
+<div class="card full-width"><h3>Employee Requests & Inquiries</h3><table><thead><tr><th>Date</th><th>ID</th><th>Name</th><th>Subject</th><th>Message</th><th>Status</th><th>Admin Reply</th><th>Action</th></tr></thead><tbody id="adminReqTable"></tbody></table></div>
+<div class="card full-width"><h3>Manage Employees</h3><table><thead><tr><th>ID</th><th>Name</th><th>Dept</th><th>Pos</th><th>Email</th><th>Role</th><th>Action</th></tr></thead><tbody id="employeeTable"></tbody></table></div>
+</div>
+<div id="employeeDashboard" class="container hidden">
+<div class="card"><h3>My Profile</h3><p>ID: <b id="profCode"></b><br>Name: <b id="profName"></b><br>Dept: <b id="profDept"></b></p></div>
+<div class="card"><h3>Live Time Clock</h3><p>Time: <b id="liveClock"></b></p><input id="empRemarks" placeholder="Remarks"><div style="display:flex;gap:.5rem;margin-top:.5rem"><button type="button" onclick="clock('in')" style="background:#16a34a">Check-In</button><button type="button" onclick="clock('out')" style="background:#ea580c">Check-Out</button></div></div>
+<div class="card full-width"><h3>My Attendance History</h3><table><thead><tr><th>Date</th><th>In</th><th>Out</th><th>Status</th><th>Remarks</th></tr></thead><tbody id="empAttTable"></tbody></table></div>
+<div class="card full-width"><h3>Ask Admin / Request Leave</h3><form id="empReqForm" style="display:flex;gap:.5rem"><select id="reqSubject" style="width:200px"><option>Leave Request</option><option>Late Explanation</option><option>Correction</option><option>Inquiry</option></select><input id="reqMsg" placeholder="Write message to Admin..." required><button style="width:120px">Send</button></form><table><thead><tr><th>Date</th><th>Subject</th><th>My Message</th><th>Status</th><th>Admin Reply</th></tr></thead><tbody id="empReqTable"></tbody></table></div>
+</div>
+<script>
+let u=null,td=new Date().toISOString().split('T')[0];
+setInterval(()=>{let e=document.getElementById('liveClock');if(e)e.textContent=new Date().toLocaleTimeString()},1000);
+loginForm.onsubmit=async e=>{e.preventDefault();let r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({emp_code:loginCode.value.trim(),password:loginPassword.value})});if(!r.ok)return alert('Invalid Login');u=await r.json();loginSection.classList.add('hidden');userHeader.classList.remove('hidden');welcomeText.textContent=u.full_name+' ('+u.role+')';if(u.role==='admin'){adminDashboard.classList.remove('hidden');adminAttDate.value=td;loadEmps();loadAdminAtt();loadAdminReqs()}else{employeeDashboard.classList.remove('hidden');profCode.textContent=u.emp_code;profName.textContent=u.full_name;profDept.textContent=u.department;loadMyAtt();loadMyReqs()}};
+async function clock(t){let tm=new Date().toTimeString().slice(0,5),l=await(await fetch('/api/attendance?employee_id='+u.id)).json(),rec=l.find(x=>x.attendance_date.startsWith(td)),ci=rec?rec.check_in:null,co=rec?rec.check_out:null,st=rec?rec.status:(tm>'08:30'?'Late':'Present');if(t==='in'){if(ci)return alert('Already Checked In');ci=tm;st=tm>'08:30'?'Late':'Present'}else{if(!ci)return alert('Check-In First');co=tm}await fetch('/api/attendance',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({employee_id:u.id,attendance_date:td,status:st,check_in:ci,check_out:co,remarks:empRemarks.value})});loadMyAtt();alert('Recorded at '+tm)}
+async function loadEmps(){let l=await(await fetch('/api/employees')).json();adminAttEmp.innerHTML='';employeeTable.innerHTML='';l.forEach(x=>{adminAttEmp.innerHTML+='<option value="'+x.id+'">'+x.emp_code+' - '+x.full_name+'</option>';employeeTable.innerHTML+='<tr><td>'+x.emp_code+'</td><td>'+x.full_name+'</td><td>'+x.department+'</td><td>'+x.position+'</td><td>'+x.email+'</td><td>'+x.role+'</td><td>'+(x.emp_code!=='ADMIN01'?'<button class="btn-danger" onclick="delEmp('+x.id+')">Del</button>':'-')+'</td></tr>'})}
+async function loadAdminAtt(){let l=await(await fetch('/api/attendance')).json();adminAttTable.innerHTML='';l.forEach(r=>adminAttTable.innerHTML+='<tr><td>'+r.attendance_date.split('T')[0]+'</td><td>'+r.emp_code+'</td><td>'+r.full_name+'</td><td>'+r.department+'</td><td>'+(r.check_in||'-')+'</td><td>'+(r.check_out||'-')+'</td><td><span class="badge '+r.status.replace(' ','')+'">'+r.status+'</span></td><td>'+(r.remarks||'-')+'</td></tr>')}
+async function loadAdminReqs(){let l=await(await fetch('/api/requests')).json();adminReqTable.innerHTML='';l.forEach(r=>adminReqTable.innerHTML+='<tr><td>'+r.created_at.split('T')[0]+'</td><td>'+r.emp_code+'</td><td>'+r.full_name+'</td><td>'+r.subject+'</td><td>'+r.message+'</td><td>'+r.status+'</td><td>'+(r.admin_reply||'-')+'</td><td><button onclick="repReq('+r.id+')" style="width:auto;padding:.3rem .6rem">Reply</button></td></tr>')}
+async function repReq(id){let rep=prompt('Reply:');if(rep===null)return;let st=confirm('OK = Approve, Cancel = Reject')?'Approved':'Rejected';await fetch('/api/requests/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({admin_reply:rep,status:st})});loadAdminReqs()}
+employeeForm.onsubmit=async e=>{e.preventDefault();let r=await fetch('/api/employees',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({emp_code:empCode.value,full_name:empName.value,department:empDept.value,position:empPos.value,email:empEmail.value,password:empPass.value,role:empRole.value})});if(r.ok){e.target.reset();loadEmps();alert('Created')}else alert('Error')};
+adminAttForm.onsubmit=async e=>{e.preventDefault();await fetch('/api/attendance',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({employee_id:adminAttEmp.value,attendance_date:adminAttDate.value,status:adminAttStatus.value,check_in:adminCheckIn.value,check_out:adminCheckOut.value,remarks:adminRemarks.value})});loadAdminAtt();alert('Saved')};
+async function delEmp(id){if(confirm('Delete?')){await fetch('/api/employees/'+id,{method:'DELETE'});loadEmps();loadAdminAtt()}}
+async function loadMyAtt(){let l=await(await fetch('/api/attendance?employee_id='+u.id)).json();empAttTable.innerHTML='';l.forEach(r=>empAttTable.innerHTML+='<tr><td>'+r.attendance_date.split('T')[0]+'</td><td>'+(r.check_in||'-')+'</td><td>'+(r.check_out||'-')+'</td><td><span class="badge '+r.status.replace(' ','')+'">'+r.status+'</span></td><td>'+(r.remarks||'-')+'</td></tr>')}
+async function loadMyReqs(){let l=await(await fetch('/api/requests?employee_id='+u.id)).json();empReqTable.innerHTML='';l.forEach(r=>empReqTable.innerHTML+='<tr><td>'+r.created_at.split('T')[0]+'</td><td>'+r.subject+'</td><td>'+r.message+'</td><td>'+r.status+'</td><td>'+(r.admin_reply||'Pending...')+'</td></tr>')}
+empReqForm.onsubmit=async e=>{e.preventDefault();let r=await fetch('/api/requests',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({employee_id:u.id,subject:reqSubject.value,message:reqMsg.value})});if(r.ok){e.target.reset();loadMyReqs();alert('Sent to Admin!')}};
+</script></body></html>
