@@ -22,3 +22,13 @@ CREATE TABLE attendance (
     remarks TEXT,
     UNIQUE(employee_id, attendance_date)
 );
+
+CREATE TABLE IF NOT EXISTS requests (
+    id SERIAL PRIMARY KEY,
+    employee_id INTEGER REFERENCES employees(id) ON DELETE CASCADE,
+    subject VARCHAR(100) NOT NULL,
+    message TEXT NOT NULL,
+    admin_reply TEXT,
+    status VARCHAR(20) NOT NULL DEFAULT 'Pending' CHECK (status IN ('Pending', 'Approved', 'Rejected')),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);

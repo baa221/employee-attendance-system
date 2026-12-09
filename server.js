@@ -146,6 +146,44 @@ app.get('/api/attendance', async (req, res) => {
   }
 });
 
+
+// Create Request (Employee)
+app.post("/api/requests", async (req, res) => {
+  const { employee_id, subject, message } = req.body;
+  try {
+    const result = await pool.query(
+      "INSERT INTO requests (employee_id, subject, message) VALUES ($1, $2, $3) RETURNING *",
+      [employee_id, subject, message]
+    );
+    res.status(201).json(result.rows[0]);
+  } catch (err) { res.status(400).json({ error: err.message }); }
+});
+
+// Get Requests (Admin sees all, Employee sees own)
+app.get("/api/requests", async (req, res) => {
+  const { employee_id } = req.query;
+  try {
+    let q = "SELECT r.*, e.emp_code, e.full_name, e.department FROM requests r JOIN employees e ON r.employee_id = e.id";
+    const params = [];
+    if (employee_id) { q += " WHERE r.employee_id = $1"; params.push(employee_id); }
+    q += " ORDER BY r.created_at DESC";
+    const result = await pool.query(q, params);
+    res.json(result.rows);
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+// Admin Reply to Request
+app.put("/api/requests/:id", async (req, res) => {
+  const { admin_reply, status } = req.body;
+  try {
+    const result = await pool.query(
+      "UPDATE requests SET admin_reply = $1, status = $2 WHERE id = $3 RETURNING *",
+      [admin_reply, status, req.params.id]
+    );
+    res.json(result.rows[0]);
+  } catch (err) { res.status(400).json({ error: err.message }); }
+});
+
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, async () => {
   await seedUsers();
