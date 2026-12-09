@@ -1,3 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Employee Attendance System</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { margin: 0; background: #f1f5f9; color: #1e293b; }
+    header { background: #1e3a8a; color: white; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { margin: 0; font-size: 1.3rem; }
+    .hidden { display: none !important; }
+    .login-wrapper { display: flex; justify-content: center; align-items: center; min-height: 85vh; padding: 1rem; }
+    .login-card { background: white; padding: 2rem; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
+    .login-card h2 { text-align: center; color: #1e3a8a; margin-top: 0; }
+    .demo-box { background: #eff6ff; border: 1px solid #bfdbfe; padding: 0.75rem; border-radius: 6px; font-size: 0.85rem; margin-top: 1rem; color: #1e40af; }
+    .container { max-width: 1100px; margin: 2rem auto; padding: 0 1rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    .card { background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+    .full-width { grid-column: 1 / -1; }
+    h2 { margin-top: 0; font-size: 1.15rem; color: #1e3a8a; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem; }
+    .form-group { margin-bottom: 0.85rem; }
+    label { display: block; font-size: 0.85rem; font-weight: bold; margin-bottom: 0.3rem; }
+    input, select { width: 100%; padding: 0.55rem; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 0.95rem; }
+    button { background: #2563eb; color: white; border: none; padding: 0.65rem 1.2rem; border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%; }
+    button:hover { background: #1d4ed8; }
+    .btn-logout { background: #ef4444; width: auto; padding: 0.45rem 1rem; }
+    .btn-danger { background: #dc2626; padding: 0.35rem 0.7rem; width: auto; font-size: 0.8rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 0.9rem; }
+    th, td { padding: 0.7rem; text-align: left; border-bottom: 1px solid #e2e8f0; }
+    th { background: #f8fafc; color: #475569; }
+    .badge { padding: 0.25rem 0.6rem; border-radius: 12px; font-size: 0.8rem; font-weight: bold; }
+    .Present { background: #dcfce7; color: #166534; }
+    .Absent { background: #fee2e2; color: #991b1b; }
+    .Late { background: #fef9c3; color: #854d0e; }
+    .OnLeave { background: #e0e7ff; color: #3730a3; }
+    @media (max-width: 768px) { .container { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Employee Attendance System</h1>
+    <div id="userHeader" class="hidden" style="display:flex; align-items:center; gap:1rem;">
+      <span id="welcomeText"></span>
+      <button class="btn-logout" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <div id="loginSection" class="login-wrapper">
+    <div class="login-card">
+      <h2>System Login</h2>
+      <form id="loginForm">
+        <div class="form-group"><label>Employee / Admin ID</label><input type="text" id="loginCode" placeholder="ADMIN01 or EMP001" required /></div>
+        <div class="form-group"><label>Password</label><input type="password" id="loginPassword" placeholder="Enter password" required /></div>
+        <button type="submit">Sign In</button>
+      </form>
+      <div class="demo-box">
+        <strong>Login Accounts:</strong><br/>
+        Admin: <b>ADMIN01</b> | Pass: <b>admin123</b><br/>
+        Employee: <b>EMP001</b> | Pass: <b>emp123</b>
+      </div>
+    </div>
+  </div>
+
+  <div id="adminDashboard" class="container hidden">
+    <div class="card">
+      <h2>Admin: Mark Attendance</h2>
+      <form id="adminAttForm">
+        <div class="form-group"><label>Select Employee</label><select id="adminAttEmp" required></select></div>
+        <div class="form-group"><label>Date</label><input type="date" id="adminAttDate" required /></div>
+        <div class="form-group"><label>Status</label><select id="adminAttStatus" required><option value="Present">Present</option><option value="Late">Late</option><option value="Absent">Absent</option><option value="On Leave">On Leave</option></select></div>
+        <div class="form-group" style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem;">
+          <div><label>Check-In</label><input type="time" id="adminCheckIn" value="08:30" /></div>
+          <div><label>Check-Out</label><input type="time" id="adminCheckOut" value="17:00" /></div>
+        </div>
+        <div class="form-group"><label>Remarks</label><input type="text" id="adminRemarks" /></div>
+        <button type="submit">Save Attendance</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Admin: Register Employee</h2>
+      <form id="employeeForm">
+        <div class="form-group"><label>Employee ID</label><input type="text" id="empCode" placeholder="EMP002" required /></div>
+        <div class="form-group"><label>Full Name</label><input type="text" id="empName" required /></div>
+        <div class="form-group" style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem;">
+          <div><label>Department</label><input type="text" id="empDept" required /></div>
+          <div><label>Position</label><input type="text" id="empPos" required /></div>
+        </div>
+        <div class="form-group"><label>Email</label><input type="email" id="empEmail" required /></div>
+        <div class="form-group" style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem;">
+          <div><label>Password</label><input type="password" id="empPass" required /></div>
+          <div><label>Role</label><select id="empRole"><option value="employee">Employee</option><option value="admin">Admin</option></select></div>
+        </div>
+        <button type="submit">Create Account</button>
+      </form>
+    </div>
+
+    <div class="card full-width">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2 style="border:none; margin:0;">All Attendance Logs</h2>
+        <div style="display:flex; gap:0.5rem;">
+          <input type="date" id="filterDate" style="width:auto;" />
+          <button onclick="loadAdminAttendance()" style="width:auto;">Filter</button>
+          <button onclick="document.getElementById('filterDate').value=''; loadAdminAttendance();" style="width:auto; background:#64748b;">All</button>
+        </div>
+      </div>
+      <table>
+        <thead><tr><th>Date</th><th>ID</th><th>Name</th><th>Dept</th><th>In</th><th>Out</th><th>Status</th><th>Remarks</th></tr></thead>
+        <tbody id="adminAttTable"></tbody>
+      </table>
+    </div>
+
+    <div class="card full-width">
+      <h2>Manage Employees</h2>
+      <table>
+        <thead><tr><th>ID</th><th>Name</th><th>Dept</th><th>Position</th><th>Email</th><th>Role</th><th>Action</th></tr></thead>
+        <tbody id="employeeTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="employeeDashboard" class="container hidden">
+    <div class="card">
+      <h2>My Profile</h2>
+      <p><strong>ID:</strong> <span id="profCode"></span></p>
+      <p><strong>Name:</strong> <span id="profName"></span></p>
+      <p><strong>Department:</strong> <span id="profDept"></span></p>
+      <p><strong>Position:</strong> <span id="profPos"></span></p>
+    </div>
+
+    <div class="card">
+      <h2>Submit My Attendance</h2>
+      <form id="empAttForm">
+        <div class="form-group"><label>Date</label><input type="date" id="empAttDate" required /></div>
+        <div class="form-group"><label>Status</label><select id="empAttStatus" required><option value="Present">Present</option><option value="Late">Late</option><option value="On Leave">On Leave</option></select></div>
+        <div class="form-group" style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem;">
+          <div><label>Check-In</label><input type="time" id="empCheckIn" value="08:30" /></div>
+          <div><label>Check-Out</label><input type="time" id="empCheckOut" value="17:00" /></div>
+        </div>
+        <div class="form-group"><label>Remarks</label><input type="text" id="empRemarks" /></div>
+        <button type="submit">Submit Attendance</button>
+      </form>
+    </div>
+
+    <div class="card full-width">
+      <h2>My Attendance History</h2>
+      <table>
+        <thead><tr><th>Date</th><th>In</th><th>Out</th><th>Status</th><th>Remarks</th></tr></thead>
+        <tbody id="empAttTable"></tbody>
+      </table>
+    </div>
+  </div>
+  <script>
+    let currentUser = null;
+    const today = new Date().toISOString().split('T')[0];
+
+    document.getElementById('loginForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          emp_code: document.getElementById('loginCode').value.trim(),
+          password: document.getElementById('loginPassword').value
+        })
+      });
+      if (!res.ok) return alert('Invalid ID or Password');
+      currentUser = await res.json();
+      document.getElementById('loginSection').classList.add('hidden');
+      document.getElementById('userHeader').classList.remove('hidden');
+      document.getElementById('welcomeText').textContent = currentUser.full_name + ' (' + currentUser.role + ')';
+
+      if (currentUser.role === 'admin') {
+        document.getElementById('adminDashboard').classList.remove('hidden');
+        document.getElementById('adminAttDate').value = today;
+        loadEmployees();
+        loadAdminAttendance();
+      } else {
+        document.getElementById('employeeDashboard').classList.remove('hidden');
+        document.getElementById('empAttDate').value = today;
         document.getElementById('profCode').textContent = currentUser.emp_code;
         document.getElementById('profName').textContent = currentUser.full_name;
         document.getElementById('profDept').textContent = currentUser.department;
@@ -17,7 +197,7 @@
       list.forEach(u => {
         sel.innerHTML += '<option value="' + u.id + '">' + u.emp_code + ' - ' + u.full_name + '</option>';
         const del = u.emp_code !== 'ADMIN01' ? '<button class="btn-danger" onclick="delEmp(' + u.id + ')">Delete</button>' : '-';
-        tb.innerHTML += '<tr><td>' + u.emp_code + '</td><td>' + u.full_name + '</td><td>' + u.department + '</td><td>' + u.position + '</td><td>' + u.email + '</td><td><b>' + u.role + '</b></td><td>' + del + '</td></tr>';
+        tb.innerHTML += '<tr><td>' + u.emp_code + '</td><td>' + u.full_name + '</td><td>' + u.department + '</td><td>' + u.position + '</td><td>' + u.email + '</td><td>' + u.role + '</td><td>' + del + '</td></tr>';
       });
     }
 
