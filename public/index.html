@@ -154,6 +154,18 @@
         <tbody id="empAttTable"></tbody>
       </table>
     </div>
+    <div class="card full-width">
+      <h2>Ask Admin / Request Leave</h2>
+      <form id="empReqForm" onsubmit="sendEmpRequest(event)" style="display:grid; grid-template-columns:1fr 2fr auto; gap:0.75rem; align-items:end;">
+        <div><label>Subject</label><select id="reqSubject"><option value="Leave Request">Leave Request</option><option value="Late Explanation">Late Explanation</option><option value="Attendance Correction">Attendance Correction</option><option value="Other Inquiry">Other Inquiry</option></select></div>
+        <div><label>Message</label><input type="text" id="reqMsg" placeholder="Write your message to Admin..." required /></div>
+        <button type="submit" style="width:auto; padding:0.6rem 1.5rem;">Send</button>
+      </form>
+      <table style="margin-top:1.2rem;">
+        <thead><tr><th>Date</th><th>Subject</th><th>My Message</th><th>Status</th><th>Admin Reply</th></tr></thead>
+        <tbody id="empReqTable"></tbody>
+      </table>
+    </div>
   </div>
 
       <script>
