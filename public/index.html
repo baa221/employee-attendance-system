@@ -129,17 +129,13 @@
     </div>
 
     <div class="card">
-      <h2>Submit My Attendance</h2>
-      <form id="empAttForm">
-        <div class="form-group"><label>Date</label><input type="date" id="empAttDate" required /></div>
-        <div class="form-group"><label>Status</label><select id="empAttStatus" required><option value="Present">Present</option><option value="Late">Late</option><option value="On Leave">On Leave</option></select></div>
-        <div class="form-group" style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem;">
-          <div><label>Check-In</label><input type="time" id="empCheckIn" value="08:30" /></div>
-          <div><label>Check-Out</label><input type="time" id="empCheckOut" value="17:00" /></div>
-        </div>
-        <div class="form-group"><label>Remarks</label><input type="text" id="empRemarks" /></div>
-        <button type="submit">Submit Attendance</button>
-      </form>
+      <h2>Daily Time Clock (Live)</h2>
+      <p style="font-size:1.2rem; font-weight:bold; color:#1e3a8a; margin:0.5rem 0;">Current Time: <span id="liveClock"></span></p>
+      <div class="form-group"><label>Remarks (Optional)</label><input type="text" id="empRemarks" placeholder="e.g. Working from office" /></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; margin-top:1rem;">
+        <button type="button" onclick="clockAction('in')" style="background:#16a34a;">Check-In Now</button>
+        <button type="button" onclick="clockAction('out')" style="background:#ea580c;">Check-Out Now</button>
+      </div>
     </div>
 
     <div class="card full-width">
@@ -177,7 +173,7 @@
         loadAdminAttendance();
       } else {
         document.getElementById('employeeDashboard').classList.remove('hidden');
-        document.getElementById('empAttDate').value = today;
+        
         document.getElementById('profCode').textContent = currentUser.emp_code;
         document.getElementById('profName').textContent = currentUser.full_name;
         document.getElementById('profDept').textContent = currentUser.department;
@@ -185,6 +181,47 @@
         loadMyAttendance();
       }
     };
+
+    
+    setInterval(() => {
+      const el = document.getElementById("liveClock");
+      if (el) el.textContent = new Date().toLocaleTimeString();
+    }, 1000);
+
+    async function clockAction(type) {
+      const now = new Date();
+      const timeStr = now.toTimeString().slice(0, 5);
+      const resLogs = await fetch("/api/attendance?employee_id=" + currentUser.id);
+      const logs = await resLogs.json();
+      const todayRec = logs.find(r => r.attendance_date.startsWith(today));
+
+      let check_in = todayRec ? todayRec.check_in : null;
+      let check_out = todayRec ? todayRec.check_out : null;
+      let status = todayRec ? todayRec.status : (timeStr > "08:30" ? "Late" : "Present");
+
+      if (type === "in") {
+        if (check_in) return alert("You already checked in today at " + check_in);
+        check_in = timeStr;
+        status = timeStr > "08:30" ? "Late" : "Present";
+      } else {
+        if (!check_in) return alert("Please Check-In first!");
+        check_out = timeStr;
+      }
+
+      const res = await fetch("/api/attendance", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          employee_id: currentUser.id,
+          attendance_date: today,
+          status,
+          check_in,
+          check_out,
+          remarks: document.getElementById("empRemarks").value || (todayRec ? todayRec.remarks : "")
+        })
+      });
+      if (res.ok) { loadMyAttendance(); alert(type === "in" ? "Checked In at " + timeStr + " (" + status + ")" : "Checked Out at " + timeStr); }
+    }
 
     function logout() { location.reload(); }
 
